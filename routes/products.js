@@ -2,6 +2,7 @@ var express = require('express');
 var router = express.Router();
 let slugify = require('slugify');
 let productModel = require('../schemas/products')
+let inventoryModel = require('../schemas/inventory')
 
 //R CUD
 /* GET users listing. */
@@ -59,7 +60,14 @@ router.post('/', async function (req, res, next) {
     category: req.body.category
   })
   await newProduct.save();
-  res.send(newProduct)
+
+  // Create corresponding inventory for the new product
+  let newInventory = new inventoryModel({
+    product: newProduct._id
+  });
+  await newInventory.save();
+
+  res.send({ product: newProduct, inventory: newInventory })
 })
 router.put('/:id', async function (req, res, next) {
   try {
